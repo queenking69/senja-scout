@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Senja Scout — Radar Long-Tail Solana</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#14101f;color:#f3ead9;margin:0;padding:24px;max-width:960px;margin:auto}
+h1{margin:.2em 0}.sub{color:#c9b8e8}
+.card{background:#211a33;border:1px solid #3a2d57;border-radius:14px;padding:16px;margin:14px 0}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;text-align:left;border-bottom:1px solid #33284d}
+.badge{padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700}
+.SEHAT{background:#14532d}.WASPADA{background:#713f12}.RISIKO{background:#7c2d12}.HINDARI{background:#7f1d1d}
+input{width:70%;padding:10px;border-radius:10px;border:1px solid #4c3a73;background:#171126;color:#fff}
+button{padding:10px 16px;border-radius:10px;border:0;background:#f59e0b;font-weight:700;cursor:pointer}
+small{color:#b7a8d9}.sig{color:#d8c9f5;font-size:13px}
+</style></head><body>
+<h1>🌇 Senja Scout</h1>
+<p class="sub">Radar risiko token long-tail ekosistem Solana. Skor transparan dari data <b>CoinGecko</b> + cek wallet onchain via Solana RPC. Bukan saran finansial.</p>
+<div class="card">
+  <h3>Cek wallet Solana</h3>
+  <input id="w" placeholder="Alamat wallet Solana…">
+  <button onclick="checkWallet()">Cek</button>
+  <p id="wout" class="sig"></p>
+</div>
+<div class="card"><h3>Peringkat kesehatan token</h3><div id="t">Memuat data CoinGecko…</div></div>
+<p><small>Data pasar: CoinGecko API · Onchain: Solana mainnet RPC · Skor: turnover, market cap, momentum, jarak ATH — semua sinyal ditampilkan, tidak ada kotak hitam.</small></p>
+<script>
+async function load(){
+  const rows = await (await fetch('/api/markets')).json();
+  document.getElementById('t').innerHTML = '<table><tr><th>Skor</th><th>Token</th><th>Harga</th><th>24 jam</th><th>Sinyal utama</th></tr>' +
+    rows.map(c=>`<tr><td><span class="badge ${c.scout.grade}">${c.scout.score} ${c.scout.grade}</span></td>
+      <td><b>${c.symbol.toUpperCase()}</b> ${c.name}</td><td>$${c.current_price}</td>
+      <td>${c.price_change_percentage_24h?.toFixed(1)}%</td><td class="sig">${c.scout.signals[0]||''}</td></tr>`).join('') + '</table>';
+}
+async function checkWallet(){
+  const a=document.getElementById('w').value.trim();
+  const r=await (await fetch('/api/wallet?address='+encodeURIComponent(a))).json();
+  document.getElementById('wout').textContent = r.error ? r.error :
+    `SOL ${r.sol.toFixed(4)} · ${r.concentration.holdings} token SPL · ${r.concentration.note} (slot ${r.slot})`;
+}
+load();
+</script></body></html>
