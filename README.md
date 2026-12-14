@@ -15,6 +15,14 @@ node --test                        # scoring unit tests
 
 No API key is required (CoinGecko public API). For higher limits, copy `.env.example` to `.env` and add a CoinGecko Demo/Analyst key — the app switches to the Pro base URL automatically. Never commit real keys.
 
+## Screenshots
+
+![CLI live report](docs/screenshot-1.png)
+![Dashboard](docs/screenshot-3.png)
+![Scoring rules](docs/screenshot-4.png)
+
+Demo video: `docs/senja-scout-demo.mp4` (72s)
+
 ## How the score works (no black box)
 
 Every point comes from a named CoinGecko field, and the UI/CLI prints the signals:
@@ -26,11 +34,11 @@ Every point comes from a named CoinGecko field, and the UI/CLI prints the signal
 
 Grades: `SEHAT` ≥75 · `WASPADA` ≥60 · `RISIKO` ≥45 · `HINDARI` <45.
 
-## Role of the CoinGecko API
+## How CoinGecko API is used
 
 Core data source: `GET /coins/markets?category=solana-ecosystem` (price, market cap, volume, 24h/7d change, ATH distance) drives every score; `GET /search/trending` is available in the data layer. Data attributed in UI and CLI output.
 
-## Solana integration
+## How Solana is used
 
 Live Solana mainnet JSON-RPC: `getBalance`, `getTokenAccountsByOwner` (SPL holdings + concentration warning), `getSlot` for freshness proof. Read-only — no signing, no funds at risk.
 
